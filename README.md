@@ -1,10 +1,16 @@
 # presentations
 
+## [2026-07-31] [エージェントの書くコードに秩序を / Bringing Order to Agent-Written Code](https://sollniss.github.io/presentations/20260731_COEFL.go-jp.4/)
+
+### Event: [COEFL Go-JP #4](https://gophers-ex.connpass.com/event/399426/)
+
+![Banner](banners/COEFL.go-jp.png)
+
 ## [2026-02-25] [go fix の裏側 — modernize analyzer を読み解く](https://sollniss.github.io/presentations/20260225_release.party/)
 
 ### Event: [Go 1.26 リリースパーティ](https://gocon.connpass.com/event/381405/)
 
-![Banner](banners/20250225_release.party.png)
+![Banner](banners/20260225_release.party.png)
 
 ## [2026-02-18] [Goのコードを数学的に証明する](https://sollniss.github.io/presentations/20260218_golang.tokyo.43/)
 

@@ -1,0 +1,427 @@
+<!doctype html>
+<html lang="ja">
+	<head>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+
+		<meta name="keywords" content="go,golang,goffer,linter,analysis,agent,llm,code quality,dennis,metzger,finatext" />
+		<meta name="description" content="AIエージェント時代のコード品質を守る社内Linterフレームワーク goffer を紹介します"/>
+		<title>エージェントの書くコードに秩序を — 社内Linterフレームワーク goffer の紹介 - Dennis Metzger</title>
+
+		<meta name="twitter:card" content="summary_large_image" />
+		<meta name="twitter:creator" content="@d_mzgr" />
+
+		<meta property="og:type" content="article" />
+		<meta property="og:title" content="エージェントの書くコードに秩序を — 社内Linterフレームワーク goffer の紹介 - Dennis Metzger" />
+		<meta property="og:description" content="AIエージェント時代のコード品質を守る社内Linterフレームワーク goffer を紹介します"/>
+		<meta property="og:url" content="https://sollniss.github.io/presentations/20260731_COEFL.go-jp.4/" />
+		<meta property="og:image" content="https://sollniss.github.io/presentations/20260731_COEFL.go-jp.4/imgs/card/card_ja.png" />
+
+		<link rel="stylesheet" href="static/revealjs/dist/reset.css">
+		<link rel="stylesheet" href="static/revealjs/dist/reveal.css">
+		<link rel="stylesheet" href="static/revealjs/dist/theme/black.css">
+
+		<link rel="stylesheet" href="custom.css">
+		<link rel="stylesheet" href="code.css">
+	</head>
+	<body>
+		<div class="reveal">
+			<div class="slides">
+				<section>
+					<p class="r-fit-text"><strong>エージェントの書くコードに秩序を</strong></p>
+					<p>社内Linterフレームワーク goffer の紹介</p>
+					<div class="occasion weak"><time>2026-07-31</time><div class="event">COEFL Go-JP #4</div></div>
+				</section>
+
+				<section style="text-align: left;">
+					<h2><ruby>Dennis<rp>(</rp><rt>デニス</rt><rp>)</rp></ruby> <ruby>Metzger<rp>(</rp><rt>メッツガー</rt><rp>)</rp></ruby></h2>
+					<p>Backend Engineer @ Finatext</p>
+					<ul class="profile-urls weak">
+						<li class="icon-github"><a href="https://github.com/sollniss" target="_blank">sollniss</a></li>
+						<li class="icon-x"><a href="https://x.com/d_mzgr" target="_blank">@d_mzgr</a></li>
+						<li class="icon-zenn"><a href="https://zenn.dev/d_mzgr" target="_blank">d_mzgr</a></li>
+						<li class="icon-connpass"><a href="https://connpass.com/user/_____________________________/" target="_blank">sollniss</a></li>
+						<li class="icon-sessionize"><a href="https://sessionize.com/dennis-metzger/" target="_blank">Dennis Metzger</a></li>
+					</ul>
+				</section>
+
+				<section>
+					<p class="r-fit-text"><strong>あなたのコード、<br>AIエージェントが書いてますか？</strong></p>
+				</section>
+
+				<section>
+					<p class="r-fit-text"><strong>エージェントの書いたコード</strong></p>
+					<ul>
+						<li class="fragment">コンパイルは通る ✅</li>
+						<li class="fragment">テストも通る ✅</li>
+						<li class="fragment"><code>go vet</code> も文句なし ✅</li>
+					</ul>
+				</section>
+
+				<section>
+					<p class="r-fit-text"><strong>でも、レビューすると…</strong></p>
+					<ul>
+						<li class="fragment">コンストラクタを迂回した初期化</li>
+						<li class="fragment">アーキテクチャを無視したimport</li>
+						<li class="fragment">似たテストを大量に生成</li>
+						<li class="fragment">気分で変わるコメントの言語</li>
+						<li class="fragment">MDファイルに記載されているルールを無視</li>
+					</ul>
+				</section>
+
+				<section>
+				    <p class="r-fit-text"><strong>LLMの時代はLinterの時代</strong></p>
+					<ul>
+					    <li class="fragment"><span class="fragment custom strike-red">AGENTS.md</span></li>
+						<li class="fragment"><span class="fragment custom strike-red">SKILL.md</span></li>
+						<li class="fragment">「Linterの警告を直して」✅️</li>
+					</ul>
+				</section>
+
+				<section>
+					<h2 style="text-transform: none;">goffer</h2>
+					<ul>
+						<li>Finatextの社内Linterフレームワーク</li>
+						<li>golangci-lintと違い、<br><strong>プロジェクト固有ルール</strong>に特化</li>
+						<li>agentic codingの<strong>oracle</strong>として設計</li>
+					</ul>
+				</section>
+
+
+				<section>
+					<p class="r-fit-text"><strong>設定は <code>.goffer.yaml</code> ひとつ</strong></p>
+					<pre class="pre"><code class="code" style="font-size: 32px;"><ol class="no-numbering">
+<li><span class='semtok-comment'># .goffer.yaml</span></li>
+<li><span class='semtok-variable'>similartest</span>:</li>
+<li>  <span class='semtok-variable'>threshold</span>: <span class='semtok-number'>90</span></li>
+<li>  <span class='semtok-variable'>min_statements</span>: <span class='semtok-number'>2</span></li>
+<li><span class='semtok-variable'>forbid</span>:</li>
+<li>  <span class='semtok-variable'>functions</span>:</li>
+<li>    - <span class='semtok-variable'>ban</span>: <span class='semtok-string'>^time\.Now\(\) time\.Time$</span></li>
+					</ol></code></pre>
+					<p style="font-size: 28px;">ルールも対象範囲もすべてここで宣言</p>
+				</section>
+
+				<section>
+					<h2 style="text-transform: none;">Scope — どこを見るか</h2>
+					<pre class="pre"><code class="code" style="font-size: 32px;"><ol class="no-numbering">
+<li><span class='semtok-variable'>scope</span>:</li>
+<li>  <span class='semtok-variable'>include</span>:</li>
+<li>    <span class='semtok-variable'>packages</span>:</li>
+<li>      - <span class='semtok-string'>^myapp/internal/</span></li>
+<li>  <span class='semtok-variable'>exclude</span>:</li>
+<li>    <span class='semtok-variable'>files</span>:</li>
+<li>      - <span class='semtok-string'>\.gen\.go$</span></li>
+<li>    <span class='semtok-variable'>functions</span>:</li>
+<li>      - <span class='semtok-string'>\.UnmarshalJSON\(</span></li>
+					</ol></code></pre>
+					<p style="font-size: 28px;">package・file・関数をregexで絞り込み</p>
+				</section>
+
+				<section>
+					<h2 style="text-transform: none;">include / exclude</h2>
+					<ul>
+						<li><code>include</code>: 1つでもマッチすれば対象<br>（空なら全部が対象）</li>
+						<li><code>exclude</code>: マッチしたら除外</li>
+						<li>excludeがincludeより優先</li>
+					</ul>
+				</section>
+
+				<section>
+					<h2 style="text-transform: none;">Scopeは3層</h2>
+					<pre class="pre"><code class="code" style="font-size: 24px;"><ol class="no-numbering">
+<li><span class='semtok-variable'>scope</span>:            <span class='semtok-comment'># ① 全Linter共通</span></li>
+<li>  <span class='semtok-variable'>exclude</span>:</li>
+<li>    <span class='semtok-variable'>files</span>:</li>
+<li>      - <span class='semtok-string'>\.gen\.go$</span></li>
+<li><span class='semtok-variable'>englishonly</span>:</li>
+<li>  <span class='semtok-variable'>scope</span>:          <span class='semtok-comment'># ② Linterごと</span></li>
+<li>    <span class='semtok-variable'>exclude</span>:</li>
+<li>      <span class='semtok-variable'>packages</span>:</li>
+<li>        - <span class='semtok-string'>^myapp/legacy/</span></li>
+<li><span class='semtok-variable'>forbid</span>:</li>
+<li>  <span class='semtok-variable'>functions</span>:</li>
+<li>    - <span class='semtok-variable'>ban</span>: <span class='semtok-string'>^time\.Now\(\) time\.Time$</span></li>
+<li>      <span class='semtok-variable'>scope</span>:      <span class='semtok-comment'># ③ ルールごと</span></li>
+<li>        <span class='semtok-variable'>exclude</span>:</li>
+<li>          <span class='semtok-variable'>packages</span>:</li>
+<li>            - <span class='semtok-string'>^myapp/internal/clock$</span></li>
+					</ol></code></pre>
+					<p style="font-size: 28px;">全層をANDで評価</p>
+				</section>
+
+				<section>
+					<h2 style="text-transform: none;">Target: 何を報告するか</h2>
+					<pre class="pre"><code class="code" style="font-size: 32px;"><ol class="no-numbering">
+<li><span class='semtok-variable'>enforceconstructor</span>:</li>
+<li>  <span class='semtok-variable'>target</span>:</li>
+<li>    <span class='semtok-variable'>include</span>:</li>
+<li>      <span class='semtok-variable'>types</span>:</li>
+<li>        - <span class='semtok-string'>\.(Amount|Order)$</span></li>
+					</ol></code></pre>
+					<ul style="font-size: 34px;">
+						<li>scope = どこを解析するか</li>
+						<li>target = どの型・関数を報告するか</li>
+						<li>allowimportersの<code>target</code>/<code>allow</code>、<br>forbidの<code>ban</code>も同じ考え方</li>
+					</ul>
+				</section>
+
+				<section>
+					<h2 style="text-transform: none;">段階的に導入できる</h2>
+					<ul>
+						<li>生成コード・レガシーはexclude</li>
+						<li>新規パッケージだけinclude</li>
+						<li>エージェントが触るコードだけ<br>厳しくチェック</li>
+					</ul>
+				</section>
+
+				<section>
+					<h2 style="text-transform: none;">LLMにルールを発見させる</h2>
+					<div class="rule-discovery-flow">
+						<div class="rule-discovery-sources">
+							<div class="rule-discovery-node">既存コード</div>
+							<div class="rule-discovery-node">レビューコメント</div>
+							<div class="rule-discovery-node">設計ドキュメント</div>
+						</div>
+						<div class="rule-discovery-arrow">↓</div>
+						<div class="rule-discovery-node primary">LLM</div>
+						<div class="rule-discovery-arrow">↓</div>
+						<div class="rule-discovery-node primary"><code>.goffer.yaml</code> の提案</div>
+						<div class="rule-discovery-arrow">↓</div>
+						<div class="rule-discovery-node primary">人によるレビュー</div>
+						<div class="rule-discovery-arrow">↓</div>
+						<div class="rule-discovery-node primary">決定的なルール適用</div>
+					</div>
+				</section>
+
+				<section>
+					<h2 style="text-transform: none;">5つのLinter</h2>
+					<ul style="font-size: 34px;">
+						<li><code>enforceconstructor</code> - コンストラクタの強制</li>
+						<li><code>allowimporters</code> - importの制限</li>
+						<li><code>forbid</code> - 使用禁止ルール</li>
+						<li><code>similartest</code> - ほぼ同じテストの検出</li>
+						<li><code>englishonly</code> - コードの言語チェック</li>
+					</ul>
+				</section>
+
+				<section>
+					<h2><code>enforceconstructor</code></h2>
+					<p>structの直接初期化を検出し、<br>コンストラクタ経由の初期化を強制する</p>
+					<pre class="pre"><code class="code" style="font-size: 32px;"><ol class="no-numbering">
+<li><span class='semtok-variable'>enforceconstructor</span>:</li>
+<li>  <span class='semtok-variable'>scope</span>:</li>
+<li>    <span class='semtok-variable'>include</span>:</li>
+<li>      <span class='semtok-variable'>packages</span>:</li>
+<li>        - <span class='semtok-string'>myapp/</span></li>
+					</ol></code></pre>
+				</section>
+
+				<section>
+					<pre class="pre"><code class="code" style="font-size: 32px;"><ol class="no-numbering">
+<li><span class='semtok-keyword'>package</span> <span class='semtok-namespace'>payment</span></li>
+<li></li>
+<li><span class='semtok-keyword'>type</span> <span class='semtok-type semtok-mod-definition semtok-mod-struct'>Amount</span> <span class='semtok-keyword'>struct</span> <span class='semtok-bracket  semtok-mod-level1 semtok-mod-paren'>{</span></li>
+<li>	<span class='semtok-variable semtok-mod-definition semtok-mod-number'>Value</span>    <span class='semtok-type semtok-mod-number semtok-mod-defaultLibrary'>int</span></li>
+<li>	<span class='semtok-variable semtok-mod-definition semtok-mod-string'>Currency</span> <span class='semtok-type semtok-mod-string semtok-mod-defaultLibrary'>string</span></li>
+<li><span class='semtok-bracket  semtok-mod-level1 semtok-mod-paren'>}</span></li>
+<li></li>
+<li><span class='semtok-keyword'>func</span> <span class='semtok-function semtok-mod-definition semtok-mod-signature'>NewAmount</span><span class='semtok-bracket  semtok-mod-level1 semtok-mod-paren'>(</span><span class='semtok-parameter semtok-mod-definition semtok-mod-number'>v</span> <span class='semtok-type semtok-mod-number semtok-mod-defaultLibrary'>int</span>, <span class='semtok-parameter semtok-mod-definition semtok-mod-string'>c</span> <span class='semtok-type semtok-mod-string semtok-mod-defaultLibrary'>string</span><span class='semtok-bracket  semtok-mod-level1 semtok-mod-paren'>)</span> <span class='semtok-bracket  semtok-mod-level1 semtok-mod-paren'>(</span><span class='semtok-type semtok-mod-struct'>Amount</span>, <span class='semtok-type semtok-mod-interface semtok-mod-defaultLibrary'>error</span><span class='semtok-bracket  semtok-mod-level1 semtok-mod-paren'>)</span> <span class='semtok-bracket  semtok-mod-level1 semtok-mod-brace'>{</span></li>
+<li>	<span class='semtok-keyword semtok-mod-control'>if</span> <span class='semtok-parameter semtok-mod-number'>v</span> <span class='semtok-operator'>&lt;=</span> <span class='semtok-number'>0</span> <span class='semtok-bracket  semtok-mod-level2 semtok-mod-brace'>{</span></li>
+<li>		<span class='semtok-keyword semtok-mod-control'>return</span> <span class='semtok-type semtok-mod-struct'>Amount</span><span class='semtok-bracket  semtok-mod-level3 semtok-mod-brace'>{</span><span class='semtok-bracket  semtok-mod-level3 semtok-mod-brace'>}</span>, <span class='semtok-variable'>ErrInvalidAmount</span></li>
+<li>	<span class='semtok-bracket  semtok-mod-level2 semtok-mod-brace'>}</span></li>
+<li>	<span class='semtok-keyword semtok-mod-control'>return</span> <span class='semtok-type semtok-mod-struct'>Amount</span><span class='semtok-bracket  semtok-mod-level2 semtok-mod-brace'>{</span><span class='semtok-variable semtok-mod-number'>Value</span>: <span class='semtok-parameter semtok-mod-number'>v</span>, <span class='semtok-variable semtok-mod-string'>Currency</span>: <span class='semtok-parameter semtok-mod-string'>c</span><span class='semtok-bracket  semtok-mod-level2 semtok-mod-brace'>}</span>, <span class='semtok-variable semtok-mod-defaultLibrary semtok-mod-readonly'>nil</span></li>
+<li><span class='semtok-bracket  semtok-mod-level1 semtok-mod-brace'>}</span></li>
+					</ol></code></pre>
+				</section>
+
+				<section>
+					<pre class="pre"><code class="code" style="font-size: 32px;"><ol class="no-numbering">
+<li><span class='semtok-keyword'>func</span> <span class='semtok-function semtok-mod-definition semtok-mod-signature'>chargeUser</span><span class='semtok-bracket  semtok-mod-level1 semtok-mod-paren'>(</span><span class='semtok-parameter semtok-mod-definition'>u</span> <span class='semtok-type'>User</span>, <span class='semtok-parameter semtok-mod-definition semtok-mod-number'>total</span> <span class='semtok-type semtok-mod-number semtok-mod-defaultLibrary'>int</span><span class='semtok-bracket  semtok-mod-level1 semtok-mod-paren'>)</span> <span class='semtok-type semtok-mod-interface semtok-mod-defaultLibrary'>error</span> <span class='semtok-bracket  semtok-mod-level1 semtok-mod-brace'>{</span></li>
+<li>	<span class='semtok-variable semtok-mod-definition'>amount</span> <span class='semtok-operator'>:=</span> <span class="diagnostic"><span class='semtok-variable'>payment</span>.<span class='semtok-variable'>Amount</span><span class='semtok-bracket  semtok-mod-level2 semtok-mod-brace'>{</span></span></li>
+<li>		<span class='semtok-variable'>Value</span>:    <span class='semtok-parameter semtok-mod-number'>total</span>,</li>
+<li>		<span class='semtok-variable'>Currency</span>: <span class='semtok-string'>&#34;JPY&#34;</span>,</li>
+<li>	<span class='semtok-bracket  semtok-mod-level2 semtok-mod-brace'>}</span></li>
+<li>	<span class='semtok-keyword semtok-mod-control'>return</span> <span class='semtok-function'>charge</span><span class='semtok-bracket  semtok-mod-level2 semtok-mod-paren'>(</span><span class='semtok-parameter'>u</span>, <span class='semtok-variable'>amount</span><span class='semtok-bracket  semtok-mod-level2 semtok-mod-paren'>)</span></li>
+<li><span class='semtok-bracket  semtok-mod-level1 semtok-mod-brace'>}</span></li>
+					</ol></code></pre>
+					<pre class="pre" style="margin-top: 0.75em;"><code class="code" style="font-size: 26px;"><ol class="no-numbering">
+<li>payment.Amount should not be initialized directly;</li>
+<li>use payment.NewAmount instead</li>
+					</ol></code></pre>
+				</section>
+
+				<section>
+					<h2><code>allowimporters</code></h2>
+					<p>packageをimportできる場所を制限する</p>
+					<pre class="pre"><code class="code" style="font-size: 32px;"><ol class="no-numbering">
+<li><span class='semtok-variable'>allowimporters</span>:</li>
+<li>  <span class='semtok-variable'>rules</span>:</li>
+<li>    - <span class='semtok-variable'>target</span>: <span class='semtok-string'>^myapp/internal/domain$</span></li>
+<li>      <span class='semtok-variable'>allow</span>:</li>
+<li>        - <span class='semtok-string'>^myapp/internal/service$</span></li>
+<li>        - <span class='semtok-string'>^myapp/cmd/</span></li>
+					</ol></code></pre>
+				</section>
+
+				<section>
+					<pre class="pre"><code class="code" style="font-size: 36px;"><ol class="no-numbering">
+<li><span class='semtok-keyword'>package</span> <span class='semtok-namespace'>handler</span></li>
+<li></li>
+<li><span class='semtok-keyword'>import</span> <span class='semtok-bracket  semtok-mod-level1 semtok-mod-paren'>(</span></li>
+<li>	<span class='semtok-string'>&#34;net/</span><span class='semtok-namespace'>http</span><span class='semtok-string'>&#34;</span></li>
+<li></li>
+<li>	<span class="diagnostic"><span class='semtok-string'>&#34;myapp/internal/</span><span class='semtok-namespace'>domain</span><span class='semtok-string'>&#34;</span></span></li>
+<li><span class='semtok-bracket  semtok-mod-level1 semtok-mod-paren'>)</span></li>
+					</ol></code></pre>
+					<pre class="pre" style="margin-top: 0.75em;"><code class="code" style="font-size: 26px;"><ol class="no-numbering">
+<li>myapp/internal/handler is not allowed to import</li>
+<li>myapp/internal/domain</li>
+					</ol></code></pre>
+				</section>
+
+				<section>
+					<h2><code>forbid</code></h2>
+					<p>特定のpackage・関数・メソッド・型を禁止する</p>
+					<pre class="pre"><code class="code" style="font-size: 32px;"><ol class="no-numbering">
+<li><span class='semtok-variable'>forbid</span>:</li>
+<li>  <span class='semtok-variable'>functions</span>:</li>
+<li>    - <span class='semtok-variable'>ban</span>: <span class='semtok-string'>^time\.Now\(\) time\.Time$</span></li>
+<li>      <span class='semtok-variable'>message</span>: <span class='semtok-string'>use internal/clock.Now() instead</span></li>
+					</ol></code></pre>
+				</section>
+
+				<section>
+					<pre class="pre"><code class="code" style="font-size: 32px;"><ol class="no-numbering">
+<li><span class='semtok-keyword'>func</span> <span class='semtok-bracket  semtok-mod-level1 semtok-mod-paren'>(</span><span class='semtok-variable semtok-mod-definition'>s</span> <span class='semtok-operator'>*</span><span class='semtok-variable'>Service</span><span class='semtok-bracket  semtok-mod-level1 semtok-mod-paren'>)</span> <span class='semtok-method semtok-mod-definition semtok-mod-signature'>Create</span><span class='semtok-bracket  semtok-mod-level1 semtok-mod-paren'>(</span><span class='semtok-parameter semtok-mod-definition'>o</span> <span class='semtok-type'>Order</span><span class='semtok-bracket  semtok-mod-level1 semtok-mod-paren'>)</span> <span class='semtok-type semtok-mod-interface semtok-mod-defaultLibrary'>error</span> <span class='semtok-bracket  semtok-mod-level1 semtok-mod-brace'>{</span></li>
+<li>	<span class='semtok-parameter'>o</span>.<span class='semtok-variable'>CreatedAt</span> <span class='semtok-operator'>=</span> <span class="diagnostic"><span class='semtok-namespace'>time</span>.<span class='semtok-function semtok-mod-signature'>Now</span><span class='semtok-bracket  semtok-mod-level2 semtok-mod-paren'>(</span><span class='semtok-bracket  semtok-mod-level2 semtok-mod-paren'>)</span></span></li>
+<li>	<span class='semtok-keyword semtok-mod-control'>return</span> <span class='semtok-variable'>s</span>.<span class='semtok-variable'>repo</span>.<span class='semtok-function'>Save</span><span class='semtok-bracket  semtok-mod-level2 semtok-mod-paren'>(</span><span class='semtok-parameter'>o</span><span class='semtok-bracket  semtok-mod-level2 semtok-mod-paren'>)</span></li>
+<li><span class='semtok-bracket  semtok-mod-level1 semtok-mod-brace'>}</span></li>
+					</ol></code></pre>
+					<pre class="pre" style="margin-top: 0.75em;"><code class="code" style="font-size: 26px;"><ol class="no-numbering">
+<li>use internal/clock.Now() instead</li>
+					</ol></code></pre>
+				</section>
+
+				<section>
+					<h2><code>similartest</code></h2>
+					<ul>
+						<li>構造がほぼ同じ<code>Test</code>関数を検出</li>
+						<li>変数名・リテラルを正規化して構造だけを比較</li>
+						<li>→ table-driven testにまとめる候補</li>
+					</ul>
+				</section>
+
+				<section>
+					<pre class="pre"><code class="code" style="font-size: 30px;"><ol class="no-numbering">
+<li><span class='semtok-keyword'>func</span> <span class='diagnostic semtok-function semtok-mod-definition semtok-mod-signature'>TestValidate_Empty</span><span class='semtok-bracket  semtok-mod-level1 semtok-mod-paren'>(</span><span class='semtok-parameter semtok-mod-definition semtok-mod-pointer'>t</span> <span class='semtok-operator'>*</span><span class='semtok-namespace'>testing</span>.<span class='semtok-type semtok-mod-struct'>T</span><span class='semtok-bracket  semtok-mod-level1 semtok-mod-paren'>)</span> <span class='semtok-bracket  semtok-mod-level1 semtok-mod-brace'>{</span></li>
+<li>	<span class='semtok-variable semtok-mod-definition'>err</span> <span class='semtok-operator'>:=</span> <span class='semtok-function'>validate</span><span class='semtok-bracket  semtok-mod-level2 semtok-mod-paren'>(</span><span class='semtok-string'>&#34;&#34;</span><span class='semtok-bracket  semtok-mod-level2 semtok-mod-paren'>)</span></li>
+<li>	<span class='semtok-keyword semtok-mod-control'>if</span> <span class='semtok-variable'>err</span> <span class='semtok-operator'>==</span> <span class='semtok-variable semtok-mod-defaultLibrary semtok-mod-readonly'>nil</span> <span class='semtok-bracket  semtok-mod-level2 semtok-mod-brace'>{</span></li>
+<li>		<span class='semtok-parameter semtok-mod-pointer'>t</span>.<span class='semtok-method semtok-mod-signature'>Fatal</span><span class='semtok-bracket  semtok-mod-level3 semtok-mod-paren'>(</span><span class='semtok-string'>&#34;expected error&#34;</span><span class='semtok-bracket  semtok-mod-level3 semtok-mod-paren'>)</span></li>
+<li>	<span class='semtok-bracket  semtok-mod-level2 semtok-mod-brace'>}</span></li>
+<li><span class='semtok-bracket  semtok-mod-level1 semtok-mod-brace'>}</span></li>
+<li></li>
+<li><span class='semtok-keyword'>func</span> <span class='diagnostic semtok-function semtok-mod-definition semtok-mod-signature'>TestValidate_TooLong</span><span class='semtok-bracket  semtok-mod-level1 semtok-mod-paren'>(</span><span class='semtok-parameter semtok-mod-definition semtok-mod-pointer'>t</span> <span class='semtok-operator'>*</span><span class='semtok-namespace'>testing</span>.<span class='semtok-type semtok-mod-struct'>T</span><span class='semtok-bracket  semtok-mod-level1 semtok-mod-paren'>)</span> <span class='semtok-bracket  semtok-mod-level1 semtok-mod-brace'>{</span></li>
+<li>	<span class='semtok-variable semtok-mod-definition'>err</span> <span class='semtok-operator'>:=</span> <span class='semtok-function'>validate</span><span class='semtok-bracket  semtok-mod-level2 semtok-mod-paren'>(</span><span class='semtok-string'>&#34;aaaaaaaaaaaaaaaaaaaaaaaa&#34;</span><span class='semtok-bracket  semtok-mod-level2 semtok-mod-paren'>)</span></li>
+<li>	<span class='semtok-keyword semtok-mod-control'>if</span> <span class='semtok-variable'>err</span> <span class='semtok-operator'>==</span> <span class='semtok-variable semtok-mod-defaultLibrary semtok-mod-readonly'>nil</span> <span class='semtok-bracket  semtok-mod-level2 semtok-mod-brace'>{</span></li>
+<li>		<span class='semtok-parameter semtok-mod-pointer'>t</span>.<span class='semtok-method semtok-mod-signature'>Fatal</span><span class='semtok-bracket  semtok-mod-level3 semtok-mod-paren'>(</span><span class='semtok-string'>&#34;expected error&#34;</span><span class='semtok-bracket  semtok-mod-level3 semtok-mod-paren'>)</span></li>
+<li>	<span class='semtok-bracket  semtok-mod-level2 semtok-mod-brace'>}</span></li>
+<li><span class='semtok-bracket  semtok-mod-level1 semtok-mod-brace'>}</span></li>
+					</ol></code></pre>
+					<pre class="pre" style="margin-top: 0.75em;"><code class="code" style="font-size: 22px;"><ol class="no-numbering">
+<li>test is 100% similar to TestValidate_TooLong</li>
+<li>test is 100% similar to TestValidate_Empty</li>
+					</ol></code></pre>
+				</section>
+
+				<section>
+					<h2><code>englishonly</code></h2>
+					<ul>
+						<li>英語以外で書かれたコメントやテスト名を検出</li>
+						<li>統計的な言語判定ではなく、<br>Unicode scriptによる決定的な判定</li>
+						<li>生成ファイル・directive・URLはスキップ</li>
+					</ul>
+				</section>
+
+				<section>
+					<pre class="pre"><code class="code" style="font-size: 32px;"><ol class="no-numbering">
+<li><span class='semtok-comment'>// <span class="diagnostic">ユーザーの残高をチェックする</span></span></li>
+<li><span class='semtok-keyword'>func</span> <span class='semtok-function semtok-mod-definition semtok-mod-signature'>validateBalance</span><span class='semtok-bracket  semtok-mod-level1 semtok-mod-paren'>(</span><span class='semtok-parameter semtok-mod-definition'>u</span> <span class='semtok-type'>User</span><span class='semtok-bracket  semtok-mod-level1 semtok-mod-paren'>)</span> <span class='semtok-type semtok-mod-interface semtok-mod-defaultLibrary'>error</span> <span class='semtok-bracket  semtok-mod-level1 semtok-mod-brace'>{</span></li>
+<li>	<span class='semtok-keyword semtok-mod-control'>if</span> <span class='semtok-parameter'>u</span>.<span class='semtok-variable'>Balance</span> <span class='semtok-operator'>&lt;</span> <span class='semtok-number'>0</span> <span class='semtok-bracket  semtok-mod-level2 semtok-mod-brace'>{</span></li>
+<li>		<span class='semtok-keyword semtok-mod-control'>return</span> <span class='semtok-variable'>ErrInsufficientBalance</span></li>
+<li>	<span class='semtok-bracket  semtok-mod-level2 semtok-mod-brace'>}</span></li>
+<li>	<span class='semtok-keyword semtok-mod-control'>return</span> <span class='semtok-variable semtok-mod-defaultLibrary semtok-mod-readonly'>nil</span></li>
+<li><span class='semtok-bracket  semtok-mod-level1 semtok-mod-brace'>}</span></li>
+<li></li>
+<li><span class='semtok-comment'>// issues a receipt (領収書)</span></li>
+<li><span class='semtok-keyword'>func</span> <span class='semtok-function semtok-mod-definition semtok-mod-signature'>issueReceipt</span><span class='semtok-bracket  semtok-mod-level1 semtok-mod-paren'>(</span><span class='semtok-parameter semtok-mod-definition'>o</span> <span class='semtok-type'>Order</span><span class='semtok-bracket  semtok-mod-level1 semtok-mod-paren'>)</span> <span class='semtok-bracket  semtok-mod-level1 semtok-mod-paren'>(</span><span class='semtok-type'>Receipt</span>, <span class='semtok-type semtok-mod-interface semtok-mod-defaultLibrary'>error</span><span class='semtok-bracket  semtok-mod-level1 semtok-mod-paren'>)</span> <span class='semtok-bracket  semtok-mod-level1 semtok-mod-brace'>{</span></li>
+<li>	<span class='semtok-keyword semtok-mod-control'>return</span> <span class='semtok-function'>generateReceipt</span><span class='semtok-bracket  semtok-mod-level2 semtok-mod-paren'>(</span><span class='semtok-parameter'>o</span><span class='semtok-bracket  semtok-mod-level2 semtok-mod-paren'>)</span></li>
+<li><span class='semtok-bracket  semtok-mod-level1 semtok-mod-brace'>}</span></li>
+					</ol></code></pre>
+					<pre class="pre" style="margin-top: 0.75em;"><code class="code" style="font-size: 26px;"><ol class="no-numbering">
+<li>comment is not written in English</li>
+<li>(found Katakana characters)</li>
+					</ol></code></pre>
+					<p style="font-size: 28px;">カッコ内の単語 <code>(領収書)</code> は注釈としてOK</p>
+				</section>
+
+				<section>
+					<pre class="pre"><code class="code" style="font-size: 28px;"><ol class="no-numbering">
+<li><span class='semtok-keyword'>func</span> <span class='semtok-function semtok-mod-definition semtok-mod-signature'>TestValidate</span><span class='semtok-bracket  semtok-mod-level1 semtok-mod-paren'>(</span><span class='semtok-parameter semtok-mod-definition semtok-mod-pointer'>t</span> <span class='semtok-operator'>*</span><span class='semtok-namespace'>testing</span>.<span class='semtok-type semtok-mod-struct'>T</span><span class='semtok-bracket  semtok-mod-level1 semtok-mod-paren'>)</span> <span class='semtok-bracket  semtok-mod-level1 semtok-mod-brace'>{</span></li>
+<li>	<span class='semtok-variable semtok-mod-definition semtok-mod-slice'>tests</span> <span class='semtok-operator'>:=</span> <span class='semtok-bracket  semtok-mod-level2 semtok-mod-bracket'>[</span><span class='semtok-bracket  semtok-mod-level2 semtok-mod-bracket'>]</span><span class='semtok-keyword'>struct</span><span class='semtok-bracket  semtok-mod-level2 semtok-mod-paren'>{</span> <span class='semtok-variable semtok-mod-definition semtok-mod-string'>name</span>, <span class='semtok-variable semtok-mod-definition semtok-mod-string'>in</span> <span class='semtok-type semtok-mod-string semtok-mod-defaultLibrary'>string</span> <span class='semtok-bracket  semtok-mod-level2 semtok-mod-paren'>}</span><span class='semtok-bracket  semtok-mod-level2 semtok-mod-brace'>{</span></li>
+<li>		<span class='semtok-bracket  semtok-mod-level3 semtok-mod-brace'>{</span><span class='semtok-variable semtok-mod-string'>name</span>: <span class='diagnostic semtok-string'>&#34;空文字はエラー&#34;</span>, <span class='semtok-variable semtok-mod-string'>in</span>: <span class='semtok-string'>&#34;&#34;</span><span class='semtok-bracket  semtok-mod-level3 semtok-mod-brace'>}</span>,</li>
+<li>	<span class='semtok-bracket  semtok-mod-level2 semtok-mod-brace'>}</span></li>
+<li>	<span class='semtok-keyword semtok-mod-control'>for</span> <span class='semtok-variable semtok-mod-definition semtok-mod-number'>_</span>, <span class='semtok-variable semtok-mod-definition semtok-mod-struct'>tt</span> := <span class='semtok-keyword semtok-mod-control'>range</span> <span class='semtok-variable semtok-mod-slice'>tests</span> <span class='semtok-bracket  semtok-mod-level2 semtok-mod-brace'>{</span></li>
+<li>		<span class='semtok-parameter semtok-mod-pointer'>t</span>.<span class='semtok-method semtok-mod-signature'>Run</span><span class='semtok-bracket  semtok-mod-level3 semtok-mod-paren'>(</span><span class='semtok-variable semtok-mod-struct'>tt</span>.<span class='semtok-variable semtok-mod-string'>name</span>, <span class='semtok-keyword'>func</span><span class='semtok-bracket  semtok-mod-level1 semtok-mod-paren'>(</span><span class='semtok-parameter semtok-mod-definition semtok-mod-pointer'>t</span> <span class='semtok-operator'>*</span><span class='semtok-namespace'>testing</span>.<span class='semtok-type semtok-mod-struct'>T</span><span class='semtok-bracket  semtok-mod-level1 semtok-mod-paren'>)</span> <span class='semtok-bracket  semtok-mod-level1 semtok-mod-brace'>{</span></li>
+<li>			<span class='semtok-comment'>// ...</span></li>
+<li>		<span class='semtok-bracket  semtok-mod-level1 semtok-mod-brace'>}</span><span class='semtok-bracket  semtok-mod-level3 semtok-mod-paren'>)</span></li>
+<li>	<span class='semtok-bracket  semtok-mod-level2 semtok-mod-brace'>}</span></li>
+<li><span class='semtok-bracket  semtok-mod-level1 semtok-mod-brace'>}</span></li>
+					</ol></code></pre>
+					<pre class="pre" style="margin-top: 0.75em;"><code class="code" style="font-size: 24px;"><ol class="no-numbering">
+<li>test name &#34;空文字はエラー&#34; is not written in English</li>
+<li>(found Han characters)</li>
+					</ol></code></pre>
+				</section>
+
+				<section>
+					<h2>使い方</h2>
+					<ul>
+						<li>ローカル・エージェント: <code>goffer ./...</code></li>
+						<li>CI: GitHub ActionでPRにインライン注釈</li>
+						<li>エージェントへの指示は一行:<br>「gofferが通るまで直して」</li>
+					</ul>
+				</section>
+
+				<section>
+					<h2>まとめ</h2>
+					<ul>
+						<li>プロジェクト固有ルールは<br>文書ではなくLinterに</li>
+						<li>gofferは <code>go/analysis</code> + YAMLで<br>ルールを宣言的に管理</li>
+						<li>エージェントのoracleとして<br>コード品質を機械的に保証</li>
+					</ul>
+				</section>
+
+				<section>
+				</section>
+
+			</div>
+		</div>
+
+		<script src="static/revealjs/dist/reveal.js"></script>
+		<script src="static/revealjs/plugin/notes/notes.js"></script>
+		<script>
+			Reveal.initialize({
+				hash: true,
+				hashOneBasedIndex: true,
+				transition: 'none',
+				progress: false,
+				slideNumber: true,
+				showSlideNumber: 'all',
+				controls: true,
+
+				plugins: [ RevealNotes ],
+			});
+		</script>
+	</body>
+</html>
