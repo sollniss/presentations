@@ -1,0 +1,702 @@
+<!doctype html>
+<html lang="ja">
+	<head>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+		<meta name="keywords" content="go,golang,登壇,発表,slides,talks,linter,static analysis,dennis,metzger,finatext" />
+		<meta name="description" content="Dennis Metzger の登壇資料一覧。Go・静的解析・リンター・アーキテクチャに関する発表スライドをまとめています。" />
+		<title>Talks &amp; Slides - Dennis Metzger</title>
+
+		<meta name="twitter:card" content="summary_large_image" />
+		<meta name="twitter:creator" content="@d_mzgr" />
+
+		<meta property="og:type" content="website" />
+		<meta property="og:title" content="Talks &amp; Slides - Dennis Metzger" />
+		<meta property="og:description" content="Dennis Metzger の登壇資料一覧。Go・静的解析・リンター・アーキテクチャに関する発表スライドをまとめています。" />
+		<meta property="og:url" content="https://sollniss.github.io/presentations/" />
+		<meta property="og:image" content="https://sollniss.github.io/presentations/20260731_COEFL.go-jp.4/imgs/card/card.png" />
+
+		<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%23191919'/><path d='M8 21.5 14.5 9h3L11 21.5zM17 21.5 23.5 9h3L20 21.5z' fill='%2342affa'/></svg>">
+
+		<style>
+			:root {
+				--bg: #191919;
+				--surface: #1e1e1e;
+				--surface-hi: #232323;
+				--line: #2e2e2e;
+				--line-hi: #3d3d3d;
+				--fg: #ffffff;
+				--fg-muted: #b3b3b3;
+				--fg-dim: #7c7c7c;
+				--accent: #42affa;
+				--radius: 14px;
+				--font: system-ui, -apple-system, "Segoe UI", "Hiragino Sans", "Noto Sans JP",
+					"Yu Gothic UI", "Meiryo", sans-serif;
+			}
+
+			*, *::before, *::after {
+				box-sizing: border-box;
+			}
+
+			html {
+				scroll-behavior: smooth;
+				-webkit-text-size-adjust: 100%;
+			}
+
+			body {
+				margin: 0;
+				background-color: var(--bg);
+				color: var(--fg);
+				font-family: var(--font);
+				font-size: 16px;
+				line-height: 1.7;
+				-webkit-font-smoothing: antialiased;
+			}
+
+			/* Soft light behind the header, same hue as the reveal.js link color. */
+			body::before {
+				content: "";
+				position: fixed;
+				inset: -20vh 0 auto 0;
+				height: 90vh;
+				background:
+					radial-gradient(60vw 50vh at 20% 0%, rgba(66, 175, 250, 0.13), transparent 70%),
+					radial-gradient(45vw 40vh at 85% 5%, rgba(66, 175, 250, 0.07), transparent 70%);
+				pointer-events: none;
+				z-index: 0;
+			}
+
+			.wrap {
+				position: relative;
+				z-index: 1;
+				max-width: 1180px;
+				margin: 0 auto;
+				padding: 0 24px;
+			}
+
+			a {
+				color: var(--accent);
+				text-decoration: none;
+			}
+
+			a:hover {
+				text-decoration: underline;
+			}
+
+			:focus-visible {
+				outline: 2px solid var(--accent);
+				outline-offset: 3px;
+				border-radius: 4px;
+			}
+
+			/* ---------- header ---------- */
+
+			.hero {
+				padding: clamp(56px, 12vw, 120px) 0 clamp(40px, 7vw, 64px);
+			}
+
+			.eyebrow {
+				margin: 0 0 14px;
+				font-size: 13px;
+				font-weight: 600;
+				letter-spacing: 0.22em;
+				text-transform: uppercase;
+				color: var(--accent);
+			}
+
+			.hero h1 {
+				margin: 0 0 18px;
+				font-size: clamp(38px, 7vw, 68px);
+				font-weight: 700;
+				line-height: 1.1;
+				letter-spacing: -0.02em;
+			}
+
+			.hero .lede {
+				margin: 0;
+				max-width: 62ch;
+				font-size: clamp(15px, 1.6vw, 18px);
+				color: var(--fg-muted);
+			}
+
+			.social {
+				display: flex;
+				flex-wrap: wrap;
+				gap: 10px;
+				margin: 28px 0 0;
+				padding: 0;
+				list-style: none;
+			}
+
+			.social a {
+				display: inline-flex;
+				align-items: center;
+				gap: 8px;
+				padding: 7px 14px 7px 11px;
+				border: 1px solid var(--line);
+				border-radius: 999px;
+				background-color: rgba(255, 255, 255, 0.02);
+				color: var(--fg-muted);
+				font-size: 14px;
+				line-height: 1;
+				transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+			}
+
+			.social a:hover {
+				border-color: var(--line-hi);
+				background-color: var(--surface-hi);
+				color: var(--fg);
+				text-decoration: none;
+			}
+
+			.social img {
+				width: 15px;
+				height: 15px;
+				object-fit: contain;
+			}
+
+			/* ---------- section head ---------- */
+
+			.list-head {
+				display: flex;
+				align-items: baseline;
+				gap: 14px;
+				padding-bottom: 18px;
+				border-bottom: 1px solid var(--line);
+			}
+
+			.list-head h2 {
+				margin: 0;
+				font-size: 20px;
+				font-weight: 600;
+				letter-spacing: 0.01em;
+			}
+
+			.list-head .count {
+				color: var(--fg-dim);
+				font-size: 14px;
+				font-variant-numeric: tabular-nums;
+			}
+
+			/* ---------- cards ---------- */
+
+			.grid {
+				display: grid;
+				grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+				gap: 26px;
+				margin: 32px 0 0;
+				padding: 0;
+				list-style: none;
+			}
+
+			.card {
+				position: relative;
+				display: flex;
+				flex-direction: column;
+				border: 1px solid var(--line);
+				border-radius: var(--radius);
+				background-color: var(--surface);
+				overflow: hidden;
+				transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+			}
+
+			.card:hover,
+			.card:focus-within {
+				transform: translateY(-3px);
+				border-color: var(--line-hi);
+				box-shadow: 0 14px 34px rgba(0, 0, 0, 0.45);
+			}
+
+			.card__media {
+				position: relative;
+				display: block;
+				aspect-ratio: 16 / 9;
+				background-color: #141414;
+				border-bottom: 1px solid var(--line);
+				overflow: hidden;
+			}
+
+			.card__media img {
+				width: 100%;
+				height: 100%;
+				object-fit: cover;
+				display: block;
+				transition: transform 0.35s ease;
+			}
+
+			.card:hover .card__media img {
+				transform: scale(1.035);
+			}
+
+			.card__body {
+				display: flex;
+				flex: 1;
+				flex-direction: column;
+				gap: 10px;
+				padding: 20px 20px 18px;
+			}
+
+			.card__meta {
+				display: flex;
+				align-items: center;
+				gap: 10px;
+				font-size: 13px;
+				color: var(--fg-dim);
+				font-variant-numeric: tabular-nums;
+				letter-spacing: 0.04em;
+			}
+
+			.badge {
+				padding: 2px 9px;
+				border: 1px solid rgba(66, 175, 250, 0.45);
+				border-radius: 999px;
+				background-color: rgba(66, 175, 250, 0.12);
+				color: var(--accent);
+				font-size: 11px;
+				font-weight: 600;
+				letter-spacing: 0.08em;
+				text-transform: uppercase;
+				line-height: 1.6;
+			}
+
+			.card__title {
+				margin: 0;
+				font-size: 18px;
+				font-weight: 700;
+				line-height: 1.45;
+			}
+
+			.card__title a {
+				color: var(--fg);
+				transition: color 0.15s ease;
+			}
+
+			.card__title a:hover {
+				color: var(--accent);
+				text-decoration: none;
+			}
+
+			/* Makes the whole card clickable while keeping the links below on top. */
+			.card__title a::after {
+				content: "";
+				position: absolute;
+				inset: 0;
+				z-index: 1;
+			}
+
+			.card__desc {
+				margin: 0;
+				font-size: 14px;
+				color: var(--fg-muted);
+			}
+
+			.tags {
+				display: flex;
+				flex-wrap: wrap;
+				gap: 6px;
+				margin: 4px 0 0;
+				padding: 0;
+				list-style: none;
+			}
+
+			.tags li {
+				padding: 2px 9px;
+				border: 1px solid var(--line);
+				border-radius: 6px;
+				color: var(--fg-dim);
+				font-size: 12px;
+				line-height: 1.7;
+			}
+
+			.card__foot {
+				position: relative;
+				z-index: 2;
+				display: flex;
+				flex-wrap: wrap;
+				align-items: center;
+				gap: 10px;
+				margin-top: auto;
+				padding: 14px 20px;
+				border-top: 1px solid var(--line);
+				background-color: rgba(255, 255, 255, 0.015);
+			}
+
+			.event {
+				display: inline-flex;
+				align-items: center;
+				gap: 10px;
+				min-width: 0;
+				color: var(--fg-muted);
+				font-size: 13px;
+			}
+
+			.event:hover {
+				color: var(--fg);
+				text-decoration: none;
+			}
+
+			/* Event banners come in every shape and background, so pin them into a
+			   uniform light tile and letterbox them. */
+			.event__logo {
+				flex: none;
+				display: grid;
+				place-items: center;
+				width: 54px;
+				height: 34px;
+				padding: 3px;
+				border-radius: 7px;
+				background-color: #fbfbfb;
+				overflow: hidden;
+			}
+
+			.event__logo img {
+				max-width: 100%;
+				max-height: 100%;
+				object-fit: contain;
+			}
+
+			.event__name {
+				overflow: hidden;
+				text-overflow: ellipsis;
+				white-space: nowrap;
+			}
+
+			.event .ext {
+				flex: none;
+				width: 11px;
+				height: 11px;
+				opacity: 0.5;
+			}
+
+			.langs {
+				display: flex;
+				gap: 6px;
+				margin-left: auto;
+			}
+
+			.langs a {
+				padding: 3px 10px;
+				border: 1px solid var(--line);
+				border-radius: 999px;
+				color: var(--fg-muted);
+				font-size: 12px;
+				line-height: 1.7;
+				transition: border-color 0.15s ease, color 0.15s ease;
+			}
+
+			.langs a:hover {
+				border-color: var(--accent);
+				color: var(--accent);
+				text-decoration: none;
+			}
+
+			/* ---------- footer ---------- */
+
+			.site-foot {
+				margin-top: clamp(56px, 9vw, 96px);
+				padding: 26px 0 40px;
+				border-top: 1px solid var(--line);
+				color: var(--fg-dim);
+				font-size: 13px;
+				display: flex;
+				flex-wrap: wrap;
+				gap: 8px 18px;
+				justify-content: space-between;
+			}
+
+			@media (max-width: 560px) {
+				.grid {
+					grid-template-columns: 1fr;
+					gap: 20px;
+				}
+
+				.langs {
+					margin-left: 0;
+				}
+			}
+
+			@media (prefers-reduced-motion: reduce) {
+				html {
+					scroll-behavior: auto;
+				}
+
+				*, *::before, *::after {
+					transition-duration: 0.01ms !important;
+					animation-duration: 0.01ms !important;
+				}
+			}
+		</style>
+	</head>
+	<body>
+		<div class="wrap">
+			<header class="hero">
+				<p class="eyebrow">Talks &amp; Slides</p>
+				<h1>Dennis Metzger</h1>
+				<p class="lede">
+					Backend Engineer @ Finatext. Go・静的解析・リンター・アーキテクチャについて話しています。
+					過去の登壇資料をまとめました。スライドはブラウザでそのまま開けます。
+				</p>
+				<ul class="social">
+					<li>
+						<a href="https://github.com/sollniss" target="_blank" rel="noopener">
+							<img src="imgs/profile/github.svg" alt="" width="15" height="15">sollniss
+						</a>
+					</li>
+					<li>
+						<a href="https://x.com/d_mzgr" target="_blank" rel="noopener">
+							<img src="imgs/profile/x.svg" alt="" width="15" height="15">@d_mzgr
+						</a>
+					</li>
+					<li>
+						<a href="https://zenn.dev/d_mzgr" target="_blank" rel="noopener">
+							<img src="imgs/profile/zenn.svg" alt="" width="15" height="15">d_mzgr
+						</a>
+					</li>
+					<li>
+						<a href="https://connpass.com/user/_____________________________/" target="_blank" rel="noopener">
+							<img src="imgs/profile/connpass.svg" alt="" width="15" height="15">connpass
+						</a>
+					</li>
+					<li>
+						<a href="https://sessionize.com/dennis-metzger/" target="_blank" rel="noopener">
+							<img src="imgs/profile/sessionize.svg" alt="" width="15" height="15">Sessionize
+						</a>
+					</li>
+				</ul>
+			</header>
+
+			<main>
+				<div class="list-head">
+					<h2>登壇一覧</h2>
+					<span class="count" id="count">7 talks</span>
+				</div>
+
+				<!-- Newest first. To add a talk, copy one <li class="card"> block and put it on top. -->
+				<ul class="grid">
+					<li class="card">
+						<a class="card__media" href="20260731_COEFL.go-jp.4/" tabindex="-1" aria-hidden="true">
+							<img src="20260731_COEFL.go-jp.4/imgs/card/card.png" alt="" width="1920" height="1080" decoding="async">
+						</a>
+						<div class="card__body">
+							<p class="card__meta">
+								<time datetime="2026-07-31">2026-07-31</time>
+							</p>
+							<h3 class="card__title">
+								<a href="20260731_COEFL.go-jp.4/">エージェントの書くコードに秩序を / Bringing Order to Agent-Written Code</a>
+							</h3>
+							<p class="card__desc">AIエージェント時代のコード品質を守る社内Linterフレームワーク goffer を紹介します。</p>
+							<ul class="tags">
+								<li>goffer</li>
+								<li>Linter</li>
+								<li>AI Agents</li>
+							</ul>
+						</div>
+						<div class="card__foot">
+							<a class="event" href="https://gophers-ex.connpass.com/event/399426/" target="_blank" rel="noopener">
+								<span class="event__logo"><img src="banners/COEFL.go-jp.png" alt="COEFL Go-JP のバナー" loading="lazy"></span>
+								<span class="event__name">COEFL Go-JP #4</span>
+								<svg class="ext" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M4.5 1.5h6v6M10.5 1.5 5 7M9 8v2.5H1.5V3H4"/></svg>
+							</a>
+							<span class="langs">
+								<a href="20260731_COEFL.go-jp.4/ja.html" lang="ja" hreflang="ja">日本語</a>
+								<a href="20260731_COEFL.go-jp.4/en.html" lang="en" hreflang="en">English</a>
+							</span>
+						</div>
+					</li>
+
+					<li class="card">
+						<a class="card__media" href="20260225_release.party/" tabindex="-1" aria-hidden="true">
+							<img src="20260225_release.party/imgs/card/card.png" alt="" width="1920" height="1080" decoding="async">
+						</a>
+						<div class="card__body">
+							<p class="card__meta">
+								<time datetime="2026-02-25">2026-02-25</time>
+							</p>
+							<h3 class="card__title">
+								<a href="20260225_release.party/">go fix の裏側 — modernize analyzer を読み解く</a>
+							</h3>
+							<p class="card__desc">Go 1.26 の go fix で使われる modernize analyzer の仕組みを解説します。</p>
+							<ul class="tags">
+								<li>go fix</li>
+								<li>modernize</li>
+								<li>AST</li>
+							</ul>
+						</div>
+						<div class="card__foot">
+							<a class="event" href="https://gocon.connpass.com/event/381405/" target="_blank" rel="noopener">
+								<span class="event__logo"><img src="banners/20260225_release.party.png" alt="Go 1.26 リリースパーティのバナー" loading="lazy"></span>
+								<span class="event__name">Go 1.26 リリースパーティ</span>
+								<svg class="ext" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M4.5 1.5h6v6M10.5 1.5 5 7M9 8v2.5H1.5V3H4"/></svg>
+							</a>
+						</div>
+					</li>
+
+					<li class="card">
+						<a class="card__media" href="20260218_golang.tokyo.43/" tabindex="-1" aria-hidden="true">
+							<img src="20260218_golang.tokyo.43/imgs/card/card.png" alt="" width="1920" height="1080" loading="lazy" decoding="async">
+						</a>
+						<div class="card__body">
+							<p class="card__meta">
+								<time datetime="2026-02-18">2026-02-18</time>
+							</p>
+							<h3 class="card__title">
+								<a href="20260218_golang.tokyo.43/">Goのコードを数学的に証明する</a>
+							</h3>
+							<p class="card__desc">Gobra と SMT ソルバを使って Go のコードを形式的に検証する方法について語ります。</p>
+							<ul class="tags">
+								<li>Gobra</li>
+								<li>自動推論</li>
+								<li>SMT</li>
+							</ul>
+						</div>
+						<div class="card__foot">
+							<a class="event" href="https://golangtokyo.connpass.com/event/374860/" target="_blank" rel="noopener">
+								<span class="event__logo"><img src="banners/golang.tokyo.png" alt="golang.tokyo のバナー" loading="lazy"></span>
+								<span class="event__name">golang.tokyo #43</span>
+								<svg class="ext" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M4.5 1.5h6v6M10.5 1.5 5 7M9 8v2.5H1.5V3H4"/></svg>
+							</a>
+						</div>
+					</li>
+
+					<li class="card">
+						<a class="card__media" href="20251217_prime/" tabindex="-1" aria-hidden="true">
+							<img src="20251217_prime/imgs/card/card.png" alt="" width="1920" height="1080" loading="lazy" decoding="async">
+						</a>
+						<div class="card__body">
+							<p class="card__meta">
+								<time datetime="2025-12-17">2025-12-17</time>
+							</p>
+							<h3 class="card__title">
+								<a href="20251217_prime/">SaaSの基幹システムをモジュラーモノリスとして再設計</a>
+							</h3>
+							<p class="card__desc">基幹システムの再設計で気にしていたことについて語ります。</p>
+							<ul class="tags">
+								<li>モジュラーモノリス</li>
+								<li>アーキテクチャ</li>
+								<li>SaaS</li>
+							</ul>
+						</div>
+						<div class="card__foot">
+							<a class="event" href="https://timeedev.connpass.com/event/376592/" target="_blank" rel="noopener">
+								<span class="event__logo"><img src="banners/20251217_prime.png" alt="イベントのバナー" loading="lazy"></span>
+								<span class="event__name">スケールするサービスにおけるアーキテクチャの工夫・苦労を語る会</span>
+								<svg class="ext" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M4.5 1.5h6v6M10.5 1.5 5 7M9 8v2.5H1.5V3H4"/></svg>
+							</a>
+						</div>
+					</li>
+
+					<li class="card">
+						<a class="card__media" href="20251216_golang.tokyo.42/" tabindex="-1" aria-hidden="true">
+							<img src="20251216_golang.tokyo.42/imgs/card/card.png" alt="" width="1920" height="1080" loading="lazy" decoding="async">
+						</a>
+						<div class="card__body">
+							<p class="card__meta">
+								<time datetime="2025-12-16">2025-12-16</time>
+							</p>
+							<h3 class="card__title">
+								<a href="20251216_golang.tokyo.42/">映えるGoコード</a>
+							</h3>
+							<p class="card__desc">CSSで柔軟にカスタマイズできるコードハイライトツールの紹介。</p>
+							<ul class="tags">
+								<li>コードハイライト</li>
+								<li>CSS</li>
+								<li>ツール</li>
+							</ul>
+						</div>
+						<div class="card__foot">
+							<a class="event" href="https://golangtokyo.connpass.com/event/377276/" target="_blank" rel="noopener">
+								<span class="event__logo"><img src="banners/golang.tokyo.png" alt="golang.tokyo のバナー" loading="lazy"></span>
+								<span class="event__name">golang.tokyo #42</span>
+								<svg class="ext" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M4.5 1.5h6v6M10.5 1.5 5 7M9 8v2.5H1.5V3H4"/></svg>
+							</a>
+						</div>
+					</li>
+
+					<li class="card">
+						<a class="card__media" href="20251014_GoNightTalks/" tabindex="-1" aria-hidden="true">
+							<img src="20251014_GoNightTalks/imgs/card/card.png" alt="" width="1920" height="1080" loading="lazy" decoding="async">
+						</a>
+						<div class="card__body">
+							<p class="card__meta">
+								<time datetime="2025-10-14">2025-10-14</time>
+							</p>
+							<h3 class="card__title">
+								<a href="20251014_GoNightTalks/">呼び出し漏れリンターを作ろうとした結果</a>
+							</h3>
+							<p class="card__desc">関数の呼び出し漏れを検証するリンターはそう簡単には作れなかった、という話。</p>
+							<ul class="tags">
+								<li>静的解析</li>
+								<li>リンター</li>
+								<li>コールグラフ</li>
+							</ul>
+						</div>
+						<div class="card__foot">
+							<a class="event" href="https://mercari.connpass.com/event/367075/" target="_blank" rel="noopener">
+								<span class="event__logo"><img src="banners/20251014_GoNightTalks.png" alt="Go Night Talks のバナー" loading="lazy"></span>
+								<span class="event__name">Go Night Talks - After Conference</span>
+								<svg class="ext" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M4.5 1.5h6v6M10.5 1.5 5 7M9 8v2.5H1.5V3H4"/></svg>
+							</a>
+						</div>
+					</li>
+
+					<li class="card">
+						<a class="card__media" href="20250916_pepabo/" tabindex="-1" aria-hidden="true">
+							<img src="20250916_pepabo/imgs/card/card.png" alt="" width="1920" height="1080" loading="lazy" decoding="async">
+						</a>
+						<div class="card__body">
+							<p class="card__meta">
+								<time datetime="2025-09-16">2025-09-16</time>
+							</p>
+							<h3 class="card__title">
+								<a href="20250916_pepabo/">Gofix を知っていますか？</a>
+							</h3>
+							<p class="card__desc">gofix と go fix の違いと、それぞれの未来について。</p>
+							<ul class="tags">
+								<li>gofix</li>
+								<li>go fix</li>
+								<li>マイグレーション</li>
+							</ul>
+						</div>
+						<div class="card__foot">
+							<a class="event" href="https://pepabo.connpass.com/event/363869/" target="_blank" rel="noopener">
+								<span class="event__logo"><img src="banners/20250916_pepabo.png" alt="夏のGo祭り2025 のバナー" loading="lazy"></span>
+								<span class="event__name">GMOペパボ &amp; GO 〜 夏のGo祭り2025、あの夏〜</span>
+								<svg class="ext" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M4.5 1.5h6v6M10.5 1.5 5 7M9 8v2.5H1.5V3H4"/></svg>
+							</a>
+						</div>
+					</li>
+				</ul>
+			</main>
+
+			<footer class="site-foot">
+				<span>© Dennis Metzger — スライドは <a href="https://revealjs.com/" target="_blank" rel="noopener">reveal.js</a> 製</span>
+				<span><a href="https://github.com/sollniss/presentations" target="_blank" rel="noopener">Source on GitHub</a></span>
+			</footer>
+		</div>
+
+		<script>
+			// Progressive enhancement: keep the count honest and flag talks that
+			// haven't happened yet, so neither has to be maintained by hand.
+			(function () {
+				var cards = document.querySelectorAll(".card");
+				document.getElementById("count").textContent =
+					cards.length + (cards.length === 1 ? " talk" : " talks");
+
+				var today = new Date();
+				today.setHours(0, 0, 0, 0);
+
+				cards.forEach(function (card) {
+					var time = card.querySelector("time");
+					if (!time || new Date(time.dateTime) < today) {
+						return;
+					}
+					var badge = document.createElement("span");
+					badge.className = "badge";
+					badge.textContent = "Upcoming";
+					time.after(badge);
+				});
+			})();
+		</script>
+	</body>
+</html>

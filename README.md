@@ -1,5 +1,7 @@
 # presentations
 
+**→ [sollniss.github.io/presentations](https://sollniss.github.io/presentations/)** — all talks with previews.
+
 ## [2026-07-31] [エージェントの書くコードに秩序を / Bringing Order to Agent-Written Code](https://sollniss.github.io/presentations/20260731_COEFL.go-jp.4/)
 
 ### Event: [COEFL Go-JP #4](https://gophers-ex.connpass.com/event/399426/)
