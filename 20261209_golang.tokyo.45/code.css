@@ -1,0 +1,41 @@
+/* Code blocks from prettygo (go run . in this directory). */
+.reveal pre.pg { background: #1e1e1e; border-radius: 6px; }
+.reveal pre.pg code {
+	display: block;
+	padding: 12px 16px 12px 0;
+	color: #d4d4d4;
+	background: #1e1e1e;
+	white-space: pre;
+	overflow: auto;
+	max-height: none;
+	tab-size: 4;
+	-moz-tab-size: 4;
+	font-variant-ligatures: normal;
+}
+.reveal pre.pg ol { display: grid; margin: 0; padding-left: 3.2em; list-style: decimal; }
+.reveal pre.pg li { margin: 0; transition: opacity 0.25s; }
+.reveal pre.pg li::marker { content: counter(list-item) '  '; color: #6e7681; }
+.reveal pre.pg li.highlight::marker { color: #cccccc; }
+.reveal pre.pg li:empty::after { content: "\200b"; }
+.reveal pre.pg ol:has(li.highlight) li:not(.highlight) { opacity: 0.35; }
+.reveal .pg-step { display: none; }
+
+/* VSCode Dark+ theme of prettygo. */
+.semtok-bracket { color: red; }
+.semtok-bracket.semtok-mod-level1 { color: #ffd700; }
+.semtok-bracket.semtok-mod-level2 { color: #da70d6; }
+.semtok-bracket.semtok-mod-level3 { color: #179fff; }
+.semtok-comment { color: #6a9955; font-style: italic; }
+.semtok-keyword { color: #569cd6; }
+.semtok-keyword.semtok-mod-control { color: #c586c0; }
+.semtok-string { color: #ce9178; }
+.semtok-number { color: #b5cea8; }
+.semtok-type { color: #4ec9b0; }
+.semtok-function, .semtok-method { color: #dcdcaa; }
+.semtok-variable, .semtok-parameter { color: #9cdcfe; }
+.semtok-variable.semtok-mod-readonly { color: #4fc1ff; }
+.semtok-variable.semtok-mod-defaultLibrary.semtok-mod-readonly { color: #569cd6; }
+.semtok-namespace { color: #4ec9b0; }
+.semtok-operator { color: #d4d4d4; }
+.semtok-label { color: #c8c8c8; }
+.semtok-mod-format { color: #569cd6; font-weight: bold; }
